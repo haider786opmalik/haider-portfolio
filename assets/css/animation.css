@@ -1,0 +1,126 @@
+/* ============ keyframes (transform/opacity only — GPU cheap) ============ */
+@keyframes floatY {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+@keyframes spinSlow {
+  from { transform: translate3d(0,0,0) rotate(0deg); }
+  to { transform: translate3d(0,0,0) rotate(360deg); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes loaderBar {
+  0% { transform: scaleX(0); }
+  60% { transform: scaleX(0.75); }
+  100% { transform: scaleX(1); }
+}
+
+/* ============ reveal-on-scroll ============
+   Only the CONTAINER is observed (one IntersectionObserver entry per
+   section instead of one per card) — cheap. Direct children carry the
+   actual opacity/transform transition and stagger via --i, which is
+   set once on load (not per-frame), so this is pure CSS from then on. */
+[data-reveal] > * {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 0.06s);
+}
+[data-reveal].is-visible > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ============ utility motion classes ============ */
+.float { animation: floatY 5s ease-in-out infinite; }
+.spin-slow { animation: spinSlow 30s linear infinite; }
+
+.hover-lift {
+  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.hover-lift:hover {
+  transform: translate3d(0, -6px, 0);
+  border-color: rgba(var(--accent-rgb), 0.4);
+}
+
+/* disable decorative continuous animation + parallax on small screens
+   and whenever the user prefers reduced motion */
+@media (max-width: 780px), (prefers-reduced-motion: reduce) {
+  .float, .spin-slow { animation: none !important; }
+}
+
+/* ============ page load sequence ============ */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: var(--bg-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: var(--space-sm);
+  transition: opacity 0.4s var(--ease-out), visibility 0.4s var(--ease-out);
+}
+.loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader__mark {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.loader__track {
+  width: 220px;
+  height: 2px;
+  background: rgba(255,255,255,0.1);
+  overflow: hidden;
+  border-radius: 2px;
+}
+.loader__bar {
+  height: 100%;
+  width: 100%;
+  background: var(--grad-brand);
+  transform-origin: left;
+  animation: loaderBar 0.9s var(--ease-out) forwards;
+}
+
+/* ============ custom cursor (desktop only, CSS-transition driven —
+   no JS animation loop; position is set directly on mousemove and the
+   browser interpolates via transition) ============ */
+.cursor-dot, .cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 998;
+  border-radius: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  will-change: transform;
+}
+.cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--glow);
+}
+.cursor-ring {
+  width: 32px; height: 32px;
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  transition: transform 0.12s linear, width 0.2s var(--ease-out), height 0.2s var(--ease-out), border-color 0.2s;
+}
+.cursor-ring.is-active {
+  width: 54px; height: 54px;
+  border-color: var(--glow);
+}
+@media (hover: none), (pointer: coarse) {
+  .cursor-dot, .cursor-ring { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] { opacity: 1; transform: none; }
+}

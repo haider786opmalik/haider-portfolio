@@ -1,0 +1,27 @@
+:root {
+  --bg-1: #ffffff;
+  --bg-2: #f7f5fc;
+  --bg-3: #f0eaff;
+  --ink: #201632;
+  --ink-dim: #493d59;
+  --ink-mute: #655872;
+  --primary: #6930d3;
+  --secondary: #7939c5;
+  --accent: #7132b8;
+  --glow: #54249a;
+  --grad-bg: none;
+  --grad-text: linear-gradient(120deg, #241737, #6930d3);
+  --glass-bg: rgba(255,255,255,0.94);
+  --glass-bg-strong: #ffffff;
+  --glass-border: rgba(65,38,100,0.16);
+  --glass-lite-bg: linear-gradient(160deg, #ffffff, #f7f4fc);
+  --glass-lite-border: rgba(65,38,100,0.16);
+  --shadow-card: 0 6px 16px rgba(45,25,75,0.10);
+}
+body { background: #fff; color: var(--ink); }
+.bg-orbs { display: none; }
+.nav.is-scrolled { background: rgba(255,255,255,0.96); }
+.nav__links.is-open, .nav__links.is-active { background: #fff; }
+.skill-bar__track { background: #e9e1f4; }
+.testi-dots button, .project-modal__gallery-dots span { background: #c9b9df; }
+.testi-dots button.is-active, .project-modal__gallery-dots span.is-active { background: var(--accent); }
